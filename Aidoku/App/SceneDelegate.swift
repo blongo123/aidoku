@@ -21,17 +21,8 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         if let windowScene = scene as? UIWindowScene {
             let window = UIWindow(windowScene: windowScene)
             window.rootViewController = TabBarController()
-            window.tintColor = .systemPink
-
-            if AppSettings.appearance.useSystemAppearance.get() {
-                window.overrideUserInterfaceStyle = .unspecified
-            } else {
-                if AppSettings.appearance.appearance.get() == 0 {
-                    window.overrideUserInterfaceStyle = .light
-                } else {
-                    window.overrideUserInterfaceStyle = .dark
-                }
-            }
+            // applies the saved theme tint and light/dark preference
+            ThemeManager.shared.apply(to: window)
 
             self.window = window
             window.makeKeyAndVisible()

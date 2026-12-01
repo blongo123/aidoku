@@ -12,6 +12,10 @@ struct AppearanceSettings: Sendable {
         [
             useSystemAppearance,
             appearance,
+            themePreset,
+            accentHex,
+            cornerRadius,
+            coverBorder,
             layout,
             customPortraitRows,
             customLandscapeRows
@@ -20,6 +24,13 @@ struct AppearanceSettings: Sendable {
 
     let useSystemAppearance = SettingsKey<Bool>("General.useSystemAppearance", default: true)
     let appearance = SettingsKey<Int>("General.appearance", default: 0)
+
+    // appearance page
+    let themePreset = SettingsKey<String>("Appearance.themePreset", default: ThemePreset.system.rawValue)
+    /// Empty means "use the accent that comes with the selected theme".
+    let accentHex = SettingsKey<String>("Appearance.accentHex", default: "")
+    let cornerRadius = SettingsKey<Double>("Appearance.cornerRadius", default: 12)
+    let coverBorder = SettingsKey<Bool>("Appearance.coverBorder", default: true)
 
     let layout = SettingsKey<Layout>("Appearance.layout", default: .standard)
     let customPortraitRows = SettingsKey<Int>("Appearance.customPortraitRows", default: UIDevice.current.userInterfaceIdiom == .pad ? 5 : 2)
