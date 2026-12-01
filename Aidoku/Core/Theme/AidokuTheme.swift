@@ -129,6 +129,8 @@ struct AidokuTheme {
     var surface: UIColor
     var cornerRadius: CGFloat
     var showsCoverBorder: Bool
+    /// Set while browsing a known source, so views can follow its website.
+    var sourceStyle: SourceStyle? = nil
 
     static let fallback = AidokuTheme(
         preset: .system,
@@ -141,6 +143,18 @@ struct AidokuTheme {
 
     /// Radius used by covers, capped so tall covers stay card-like.
     var coverRadius: CGFloat { min(max(0, cornerRadius), 14) }
+
+    /// The same theme repainted in the colors and shapes of a source's website.
+    func applying(_ style: SourceStyle, dark: Bool) -> AidokuTheme {
+        var theme = self
+        theme.accent = UIColor(rgb: dark ? style.accentDark : style.accentLight)
+        theme.canvas = .themed(light: style.canvasLight, dark: style.canvasDark)
+        theme.surface = .themed(light: style.surfaceLight, dark: style.surfaceDark)
+        theme.cornerRadius = style.coverRadius
+        theme.showsCoverBorder = style.cards == .outlined
+        theme.sourceStyle = style
+        return theme
+    }
 }
 
 // MARK: - Theme Manager
@@ -180,16 +194,30 @@ final class ThemeManager: NSObject {
         return AppSettings.appearance.appearance.get() == 0 ? .light : .dark
     }
 
+    /// True when the app is currently drawing its dark palette.
+    var isDarkAppearance: Bool {
+        if AppSettings.appearance.useSystemAppearance.get() {
+            return (windows.first?.traitCollection.userInterfaceStyle ?? .light) == .dark
+        }
+        return AppSettings.appearance.appearance.get() == 1
+    }
+
     /// Re-reads the settings and restyles the app.
     func reload() {
-        theme = AidokuTheme(
+        var resolved = AidokuTheme(
             preset: preset,
             accent: UIColor(hex: accentHex),
             canvas: preset.canvas,
             surface: preset.surface,
             cornerRadius: CGFloat(AppSettings.appearance.cornerRadius.get()),
-            showsCoverBorder: AppSettings.appearance.coverBorder.get()
+            showsCoverBorder: AppSettings.appearance.coverBorder.get(),
+            sourceStyle: nil
         )
+        // while browsing a known source, look like that source's website
+        if let style = SourceThemeManager.shared.activeStyle {
+            resolved = resolved.applying(style, dark: isDarkAppearance)
+        }
+        theme = resolved
         lastSignature = signature
         applyUserInterfaceStyle()
         applyGlobalAppearance()
