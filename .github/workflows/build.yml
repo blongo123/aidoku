@@ -1,13 +1,16 @@
-name: Build unsigned ipa
+name: Release ipa
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: xcode-27
     steps:
       - uses: actions/checkout@v4
 
@@ -41,3 +44,11 @@ jobs:
           name: Aidoku-unsigned-ipa
           path: Aidoku-0.9.2-3.ipa
           if-no-files-found: error
+
+      - name: Attach ipa to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view v0.9.2 >/dev/null 2>&1 \
+            || gh release create v0.9.2 --title "Aidoku 0.9.2" --latest --notes "Theme presets (MangaDex, MangaFire, Graphite, Sepia), accent colors, corner radius, cover borders, and a regrouped settings screen."
+          gh release upload v0.9.2 "Aidoku-0.9.2-3.ipa" --clobber
