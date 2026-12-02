@@ -23,10 +23,13 @@ struct HomeView: View {
     private var surface: Color { Color(uiColor: theme.surface) }
     private var canvas: Color { Color(uiColor: theme.canvas) }
 
+    private let readingCardWidth: CGFloat = 112
+    private let updateCardWidth: CGFloat = 148
+
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 26) {
-                masthead
+            VStack(alignment: .leading, spacing: 24) {
+                header
                 searchBar
                 if viewModel.isLoading {
                     loadingView
@@ -35,7 +38,8 @@ struct HomeView: View {
                         continueReadingSection
                     }
                     if !viewModel.updates.isEmpty {
-                        updatesSection
+                        newChaptersSection
+                        latestUpdatesSection
                     }
                     if viewModel.continueReading.isEmpty && viewModel.updates.isEmpty {
                         emptyView
@@ -43,11 +47,14 @@ struct HomeView: View {
                 }
                 sourcesSection
             }
-            .padding(.top, 10)
+            .padding(.top, 6)
             .padding(.bottom, 36)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .background(canvas.ignoresSafeArea())
+        .refreshable {
+            await viewModel.reload()
+        }
         .onAppear {
             Task {
                 await viewModel.loadIfNeeded()
@@ -55,27 +62,48 @@ struct HomeView: View {
         }
     }
 
-    // MARK: Sections
+    // MARK: Chrome
 
-    private var masthead: some View {
-        VStack(alignment: .leading, spacing: 9) {
+    private var header: some View {
+        HStack(spacing: 10) {
             HStack(alignment: .firstTextBaseline, spacing: 2) {
                 Text("MANGA")
-                    .font(.system(size: 32, weight: .black))
+                    .font(.system(size: 24, weight: .black))
                     .foregroundColor(.primary)
                 Text("BEE")
-                    .font(.system(size: 32, weight: .black))
+                    .font(.system(size: 24, weight: .black))
                     .foregroundColor(accent)
             }
-            RoundedRectangle(cornerRadius: 2)
+            Spacer(minLength: 0)
+            headerButton(icon: "magnifyingglass", label: "Search") {
+                NotificationCenter.default.post(name: .homeOpenSearch, object: nil)
+            }
+            headerButton(icon: "square.grid.2x2.fill", label: "Browse") {
+                path.push(BrowseViewController())
+            }
+            Circle()
                 .fill(accent)
-                .frame(width: 46, height: 3)
-            Text(NSLocalizedString("MangaDex and MangaFire in one app", comment: "").uppercased())
-                .font(.system(size: 11, weight: .semibold))
-                .kerning(1.1)
-                .foregroundColor(.secondary)
+                .frame(width: 32, height: 32)
+                .overlay(
+                    Text("MB")
+                        .font(.system(size: 12, weight: .heavy))
+                        .foregroundColor(.white)
+                )
         }
         .padding(.horizontal, 20)
+    }
+
+    private func headerButton(icon: String, label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: icon)
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundColor(.primary)
+                .frame(width: 34, height: 34)
+                .background(surface)
+                .clipShape(Circle())
+                .accessibilityLabel(Text(label))
+        }
+        .buttonStyle(.plain)
     }
 
     private var searchBar: some View {
@@ -106,16 +134,20 @@ struct HomeView: View {
         .padding(.horizontal, 20)
     }
 
+    // MARK: Sections
+
     private var continueReadingSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            sectionHeader(NSLocalizedString("CONTINUE_READING"))
+            sectionHeader(NSLocalizedString("Continue Reading", comment: ""), showsAll: true) {
+                showHistory()
+            }
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top, spacing: 14) {
                     ForEach(viewModel.continueReading) { item in
                         Button {
                             open(item)
                         } label: {
-                            continueReadingCard(item)
+                            readingCard(item)
                         }
                         .buttonStyle(.plain)
                     }
@@ -125,11 +157,34 @@ struct HomeView: View {
         }
     }
 
-    private var updatesSection: some View {
+    private var newChaptersSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            sectionHeader(NSLocalizedString("Latest Updates", comment: ""))
+            sectionHeader(NSLocalizedString("New Chapters", comment: ""), showsAll: true) {
+                path.push(BrowseViewController())
+            }
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(alignment: .top, spacing: 14) {
+                    ForEach(viewModel.updates.prefix(12)) { item in
+                        Button {
+                            open(item)
+                        } label: {
+                            updateCard(item)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(.horizontal, 20)
+            }
+        }
+    }
+
+    private var latestUpdatesSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            sectionHeader(NSLocalizedString("Latest Updates", comment: ""), showsAll: true) {
+                path.push(BrowseViewController())
+            }
             VStack(spacing: 8) {
-                ForEach(viewModel.updates) { item in
+                ForEach(viewModel.updates.prefix(8)) { item in
                     Button {
                         open(item)
                     } label: {
@@ -144,7 +199,9 @@ struct HomeView: View {
 
     private var sourcesSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            sectionHeader(NSLocalizedString("Your Sources", comment: ""))
+            sectionHeader(NSLocalizedString("Your Sources", comment: ""), showsAll: true) {
+                path.push(BrowseViewController())
+            }
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 10) {
                     allSourcesChip
@@ -183,53 +240,83 @@ struct HomeView: View {
 
     // MARK: Pieces
 
-    private func sectionHeader(_ title: String) -> some View {
-        HStack(spacing: 8) {
-            RoundedRectangle(cornerRadius: 1.5)
-                .fill(accent)
-                .frame(width: 3, height: 16)
-            Text(title.uppercased())
-                .font(.system(size: 13, weight: .bold))
-                .kerning(0.9)
+    private func sectionHeader(
+        _ title: String,
+        showsAll: Bool = false,
+        action: (() -> Void)? = nil
+    ) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(title)
+                .font(.system(size: 19, weight: .bold))
                 .foregroundColor(.primary)
             Spacer(minLength: 0)
+            if showsAll, let action {
+                Button(action: action) {
+                    HStack(spacing: 4) {
+                        Text(NSLocalizedString("View all", comment: ""))
+                            .font(.system(size: 13, weight: .semibold))
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 11, weight: .bold))
+                    }
+                    .foregroundColor(accent)
+                }
+                .buttonStyle(.plain)
+            }
         }
         .padding(.horizontal, 20)
     }
 
-    private func continueReadingCard(_ item: HomeItem) -> some View {
+    private func readingCard(_ item: HomeItem) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             MangaCoverView(
                 source: item.source,
                 coverImage: item.cover,
-                width: 104,
-                height: 152
+                width: readingCardWidth,
+                height: 158
             )
-            if let progress = item.progress {
-                ZStack(alignment: .leading) {
-                    Rectangle()
-                        .fill(Color(uiColor: .quaternarySystemFill))
-                        .frame(width: 104, height: 3)
-                    Rectangle()
-                        .fill(accent)
-                        .frame(width: max(3, 104 * progress), height: 3)
+            .overlay(alignment: .bottomTrailing) {
+                if let progress = item.progress {
+                    percentBadge(progress)
                 }
-                .clipShape(Capsule())
-                .padding(.top, 2)
             }
             Text(item.title)
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundColor(.primary)
                 .lineLimit(2)
                 .multilineTextAlignment(.leading)
-                .frame(width: 104, alignment: .leading)
-            if let subtitle = item.subtitle {
-                Text(subtitle)
-                    .font(.system(size: 11))
-                    .foregroundColor(.secondary)
-                    .lineLimit(1)
-                    .frame(width: 104, alignment: .leading)
+                .frame(width: readingCardWidth, alignment: .leading)
+            metaRow(chapter: item.subtitle, time: item.time, width: readingCardWidth)
+        }
+    }
+
+    private func updateCard(_ item: HomeItem) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            MangaCoverView(
+                source: item.source,
+                coverImage: item.cover,
+                width: updateCardWidth,
+                height: 210
+            )
+            .overlay(alignment: .topLeading) {
+                if let sourceName = item.sourceName, !sourceName.isEmpty {
+                    Text(sourceName.uppercased())
+                        .font(.system(size: 9, weight: .heavy))
+                        .kerning(0.4)
+                        .foregroundColor(.white)
+                        .lineLimit(1)
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 4)
+                        .background(Capsule().fill(Color.black.opacity(0.62)))
+                        .padding(8)
+                }
             }
+            metaRow(chapter: item.subtitle, time: item.time, width: updateCardWidth)
+            Text(item.title)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundColor(.primary)
+                .lineLimit(2)
+                .multilineTextAlignment(.leading)
+                .frame(width: updateCardWidth, alignment: .leading)
         }
     }
 
@@ -239,33 +326,72 @@ struct HomeView: View {
                 source: item.source,
                 coverImage: item.cover,
                 width: 46,
-                height: 68
+                height: 66
             )
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: 4) {
                 Text(item.title)
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundColor(.primary)
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
-                if let subtitle = item.subtitle {
-                    Text(subtitle)
-                        .font(.system(size: 12))
-                        .foregroundColor(.secondary)
-                        .lineLimit(1)
-                }
-                if let sourceName = item.sourceName, !sourceName.isEmpty {
-                    Text(sourceName.uppercased())
-                        .font(.system(size: 10, weight: .bold))
-                        .kerning(0.6)
-                        .foregroundColor(accent)
-                        .lineLimit(1)
+                HStack(spacing: 6) {
+                    if let chapter = item.subtitle {
+                        Text(chapter)
+                            .font(.system(size: 12))
+                            .foregroundColor(.secondary)
+                            .lineLimit(1)
+                    }
+                    if let sourceName = item.sourceName, !sourceName.isEmpty {
+                        Text(sourceName)
+                            .font(.system(size: 11))
+                            .foregroundColor(accent)
+                            .lineLimit(1)
+                    }
                 }
             }
-            Spacer(minLength: 0)
+            Spacer(minLength: 8)
+            if let time = item.time {
+                Text(time)
+                    .font(.system(size: 11))
+                    .foregroundColor(.secondary)
+                    .lineLimit(1)
+            }
         }
         .padding(8)
         .background(surface)
         .clipShape(RoundedRectangle(cornerRadius: 10))
+    }
+
+    private func metaRow(chapter: String?, time: String?, width: CGFloat) -> some View {
+        HStack(spacing: 4) {
+            Image(systemName: "book.closed")
+                .font(.system(size: 10, weight: .semibold))
+                .foregroundColor(.secondary)
+            if let chapter {
+                Text(chapter)
+                    .font(.system(size: 11))
+                    .foregroundColor(.secondary)
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 2)
+            if let time {
+                Text(time)
+                    .font(.system(size: 11))
+                    .foregroundColor(.secondary)
+                    .lineLimit(1)
+            }
+        }
+        .frame(width: width)
+    }
+
+    private func percentBadge(_ progress: Double) -> some View {
+        Text("\(Int((min(1, max(0, progress)) * 100).rounded()))%")
+            .font(.system(size: 10, weight: .bold))
+            .foregroundColor(.white)
+            .padding(.horizontal, 7)
+            .padding(.vertical, 4)
+            .background(Capsule().fill(Color.black.opacity(0.7)))
+            .padding(8)
     }
 
     private var allSourcesChip: some View {
@@ -320,6 +446,15 @@ struct HomeView: View {
             title: item.title
         )
         path.push(MangaViewController(manga: manga, parent: path.rootViewController))
+    }
+
+    /// Switches the tab bar to the history tab.
+    private func showHistory() {
+        if let tabBarController = path.rootViewController?.tabBarController {
+            tabBarController.selectedIndex = 2
+        } else {
+            path.push(BrowseViewController())
+        }
     }
 
     private func open(source info: SourceInfo) {
