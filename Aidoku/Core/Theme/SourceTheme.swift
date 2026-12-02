@@ -18,6 +18,28 @@ enum SourceCardStyle: Equatable {
     case elevated
 }
 
+/// The band at the top of a source's page.
+enum SourceHeaderStyle: Equatable {
+    /// Wordmark on the page background with an accent rule under it.
+    case masthead
+    /// Solid accent band with the wordmark in white.
+    case bar
+    /// Accent gradient band with the wordmark in white.
+    case gradient
+}
+
+/// How a source styles the titles of the sections on its page.
+enum SourceSectionStyle: Equatable {
+    /// Plain title, the app's own look.
+    case standard
+    /// Small uppercase title with an accent bar beside it.
+    case rule
+    /// Title in an accent-tinted capsule.
+    case pill
+    /// Title with an accent underline under it.
+    case underline
+}
+
 /// The look of one source's website.
 struct SourceStyle: Equatable {
     /// Canonical id of the site.
@@ -39,6 +61,17 @@ struct SourceStyle: Equatable {
     var columns: Int?
     /// True when the website is dark, so its accent is tuned for a dark canvas.
     var darkSite: Bool = false
+
+    /// The site's own wordmark, drawn at the top of its page.
+    var wordmark: String = ""
+    /// The line under the wordmark, the way the site describes itself.
+    var tagline: String?
+    /// How the top of the page is drawn.
+    var headerStyle: SourceHeaderStyle = .bar
+    /// How the section titles on the page are drawn.
+    var sectionStyle: SourceSectionStyle = .standard
+    /// Corner radius of the listing chips under the navigation bar.
+    var chipRadius: CGFloat = 100
 }
 
 /// Known source websites.
@@ -56,7 +89,12 @@ enum SourceCatalog {
             surfaceDark: 0x23242B,
             coverRadius: 4,
             cards: .outlined,
-            columns: 3
+            columns: 3,
+            wordmark: "MANGAdex",
+            tagline: "The scanlation community's library",
+            headerStyle: .masthead,
+            sectionStyle: .rule,
+            chipRadius: 8
         ),
         SourceStyle(
             key: "mangafire",
@@ -71,7 +109,12 @@ enum SourceCatalog {
             coverRadius: 8,
             cards: .plain,
             columns: 2,
-            darkSite: true
+            darkSite: true,
+            wordmark: "MANGAfire",
+            tagline: "Read manga and watch anime",
+            headerStyle: .gradient,
+            sectionStyle: .underline,
+            chipRadius: 6
         ),
         SourceStyle(
             key: "comick",
@@ -85,7 +128,12 @@ enum SourceCatalog {
             surfaceDark: 0x1E2027,
             coverRadius: 10,
             cards: .elevated,
-            columns: 3
+            columns: 3,
+            wordmark: "COMIX",
+            tagline: "Read comics free",
+            headerStyle: .bar,
+            sectionStyle: .pill,
+            chipRadius: 100
         ),
         SourceStyle(
             key: "mangaplus",
@@ -99,7 +147,12 @@ enum SourceCatalog {
             surfaceDark: 0x1F1F1F,
             coverRadius: 6,
             cards: .outlined,
-            columns: 3
+            columns: 3,
+            wordmark: "MANGA Plus",
+            tagline: "by Shueisha",
+            headerStyle: .bar,
+            sectionStyle: .rule,
+            chipRadius: 4
         ),
         SourceStyle(
             key: "asura",
@@ -114,7 +167,12 @@ enum SourceCatalog {
             coverRadius: 6,
             cards: .elevated,
             columns: 2,
-            darkSite: true
+            darkSite: true,
+            wordmark: "ASURA SCANS",
+            tagline: "Daily manhwa updates",
+            headerStyle: .gradient,
+            sectionStyle: .underline,
+            chipRadius: 8
         ),
         SourceStyle(
             key: "mangapill",
@@ -128,12 +186,17 @@ enum SourceCatalog {
             surfaceDark: 0x201F2A,
             coverRadius: 6,
             cards: .outlined,
-            columns: 3
+            columns: 3,
+            wordmark: "MangaPill",
+            tagline: "Read manga online",
+            headerStyle: .bar,
+            sectionStyle: .pill,
+            chipRadius: 100
         ),
         SourceStyle(
             key: "bato",
             name: "Bato",
-            tokens: ["bato"],
+            tokens: ["bato", "batoto"],
             accentLight: 0xF0546B,
             accentDark: 0xFF7188,
             canvasLight: 0xFFFFFF,
@@ -142,7 +205,12 @@ enum SourceCatalog {
             surfaceDark: 0x1E1B21,
             coverRadius: 6,
             cards: .outlined,
-            columns: 3
+            columns: 3,
+            wordmark: "BATO.TO",
+            tagline: "Manga and manhwa",
+            headerStyle: .gradient,
+            sectionStyle: .rule,
+            chipRadius: 6
         ),
         SourceStyle(
             key: "weebcentral",
@@ -157,7 +225,12 @@ enum SourceCatalog {
             coverRadius: 8,
             cards: .plain,
             columns: 2,
-            darkSite: true
+            darkSite: true,
+            wordmark: "WeebCentral",
+            tagline: "Manga, manhwa and manhua",
+            headerStyle: .bar,
+            sectionStyle: .underline,
+            chipRadius: 6
         ),
         SourceStyle(
             key: "mangakakalot",
@@ -171,12 +244,17 @@ enum SourceCatalog {
             surfaceDark: 0x1C1C20,
             coverRadius: 6,
             cards: .outlined,
-            columns: 3
+            columns: 3,
+            wordmark: "MangaKakalot",
+            tagline: "Free manga online",
+            headerStyle: .bar,
+            sectionStyle: .rule,
+            chipRadius: 4
         ),
         SourceStyle(
             key: "mangareader",
             name: "MangaReader",
-            tokens: ["mangareader", "mangapanda"],
+            tokens: ["mangareader", "mangapanda", "readmanga"],
             accentLight: 0x3B82F6,
             accentDark: 0x609BFF,
             canvasLight: 0xFFFFFF,
@@ -185,12 +263,17 @@ enum SourceCatalog {
             surfaceDark: 0x1B1F27,
             coverRadius: 6,
             cards: .outlined,
-            columns: 3
+            columns: 3,
+            wordmark: "MangaReader",
+            tagline: "Read manga free",
+            headerStyle: .bar,
+            sectionStyle: .rule,
+            chipRadius: 4
         ),
         SourceStyle(
             key: "flamecomics",
             name: "Flame Comics",
-            tokens: ["flamecomics"],
+            tokens: ["flamecomics", "flame"],
             accentLight: 0xFF4757,
             accentDark: 0xFF6B78,
             canvasLight: 0xFFFFFF,
@@ -200,7 +283,12 @@ enum SourceCatalog {
             coverRadius: 8,
             cards: .elevated,
             columns: 2,
-            darkSite: true
+            darkSite: true,
+            wordmark: "FLAME COMICS",
+            tagline: "Manhwa and original series",
+            headerStyle: .gradient,
+            sectionStyle: .pill,
+            chipRadius: 100
         ),
         SourceStyle(
             key: "kunmanga",
@@ -214,7 +302,12 @@ enum SourceCatalog {
             surfaceDark: 0x1C1A1F,
             coverRadius: 8,
             cards: .plain,
-            columns: 3
+            columns: 3,
+            wordmark: "KunManga",
+            tagline: "Read manga online",
+            headerStyle: .bar,
+            sectionStyle: .rule,
+            chipRadius: 6
         )
     ]
 
