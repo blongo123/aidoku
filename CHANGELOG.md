@@ -4,6 +4,20 @@ Every version built from this repository is published as a GitHub release tagged
 `v<version>`, with the unsigned ipa attached as `Aidoku-<version>.ipa`.
 The version comes from the `VERSION` file at the root of the repository.
 
+## 0.9.6
+
+The adult sources are gone, and the home page sits closer to the two sites.
+
+- nhentai, e-hentai, hitomi and comix are removed from the app: they are deleted from
+  the device when the app starts, hidden from every source list, and refused if they are
+  installed again or imported from an `.aix` file.
+- Home page chrome now reads like MangaFire and MangaDex: round search and browse buttons
+  next to the MangaBee wordmark, section titles with a View all link, a New Chapters rail
+  with the source name on each cover, reading percentage badges on Continue Reading
+  covers, chapter and time metadata under every title, and pull to refresh.
+- Continue Reading's View all opens the History tab, and Latest Updates, New Chapters and
+  Your Sources open Browse.
+
 ## 0.9.5
 
 The app now opens on a home page that mixes MangaDex and MangaFire.

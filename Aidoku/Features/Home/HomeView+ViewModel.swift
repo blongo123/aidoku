@@ -16,6 +16,7 @@ struct HomeItem: Identifiable {
     let sourceName: String?
     let source: AidokuRunner.Source?
     var subtitle: String?
+    var time: String?
     var progress: Double?
 }
 
@@ -91,6 +92,7 @@ extension HomeView {
             let chapterNumber: Double?
             let page: Int
             let total: Int
+            let date: Date?
         }
 
         private func loadHistory() async {
@@ -110,7 +112,8 @@ extension HomeView {
                         cover: manga.cover ?? "",
                         chapterNumber: object.chapter?.chapter?.doubleValue,
                         page: Int(object.progress),
-                        total: Int(object.total)
+                        total: Int(object.total),
+                        date: object.dateRead
                     ))
                     if result.count >= 20 {
                         break
@@ -128,6 +131,7 @@ extension HomeView {
                     sourceName: displayName(for: entry.mangaId.sourceKey),
                     source: sourceCache[entry.mangaId.sourceKey],
                     subtitle: chapterLabel(entry.chapterNumber),
+                    time: relativeDate(entry.date),
                     progress: progress(page: entry.page, total: entry.total)
                 )
             }
@@ -167,21 +171,15 @@ extension HomeView {
             }
 
             updates = entries.map { entry in
-                var components: [String] = []
-                if let chapter = chapterLabel(entry.chapterNumber) {
-                    components.append(chapter)
-                }
-                if let date = relativeDate(entry.date) {
-                    components.append(date)
-                }
-                return HomeItem(
+                HomeItem(
                     id: identity(for: entry.mangaId),
                     mangaId: entry.mangaId,
                     title: entry.title,
                     cover: entry.cover,
                     sourceName: displayName(for: entry.mangaId.sourceKey),
                     source: sourceCache[entry.mangaId.sourceKey],
-                    subtitle: components.isEmpty ? nil : components.joined(separator: " · "),
+                    subtitle: chapterLabel(entry.chapterNumber),
+                    time: relativeDate(entry.date),
                     progress: nil
                 )
             }
