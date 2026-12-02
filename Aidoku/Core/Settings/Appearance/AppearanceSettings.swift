@@ -26,7 +26,8 @@ struct AppearanceSettings: Sendable {
     let appearance = SettingsKey<Int>("General.appearance", default: 0)
 
     // appearance page
-    let themePreset = SettingsKey<String>("Appearance.themePreset", default: ThemePreset.system.rawValue)
+    // the key moved so the MangaBee look becomes the default for existing installs too
+    let themePreset = SettingsKey<String>("Appearance.themePreset.v2", default: ThemePreset.mangaBee.rawValue)
     /// Empty means "use the accent that comes with the selected theme".
     let accentHex = SettingsKey<String>("Appearance.accentHex", default: "")
     let cornerRadius = SettingsKey<Double>("Appearance.cornerRadius", default: 12)
