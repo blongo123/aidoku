@@ -207,12 +207,13 @@ extension HomeView {
         VStack(spacing: 5) {
             HStack(spacing: 1) {
                 Text("MANGA")
+                    .kerning(1.6)
                     .foregroundColor(.secondary)
                 Text("BEE")
+                    .kerning(1.6)
                     .foregroundColor(accent)
             }
             .font(.system(size: 10, weight: .heavy))
-            .kerning(1.6)
             Text(NSLocalizedString("MangaDex and MangaFire, together", comment: ""))
                 .font(.system(size: 10))
                 .foregroundColor(.secondary)
