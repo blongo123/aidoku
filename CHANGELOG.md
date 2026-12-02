@@ -4,6 +4,22 @@ Every version built from this repository is published as a GitHub release tagged
 `v<version>`, with the unsigned ipa attached as `Aidoku-<version>.ipa`.
 The version comes from the `VERSION` file at the root of the repository.
 
+## 0.9.5
+
+The app now opens on a home page that mixes MangaDex and MangaFire.
+
+- New Home tab, and it is the first thing you see when the app launches: a MangaBee
+  wordmark with an accent rule, a search bar that jumps straight to search, Continue
+  Reading covers with a reading-progress line, a Latest Updates list showing the chapter
+  and how long ago it arrived, and a rail of your sources with All Sources at the front.
+- Source updates are reachable from the home page, and tapping a source chip opens that
+  source's page just like tapping it in Browse did.
+- New MangaBee appearance theme, selected by default: MangaDex's clean light canvas and
+  orange `#FF6740` accent, with MangaFire's deep `#0E0E12` dark canvas.
+- Themes, accent color, corner radius, cover borders, light/dark mode and layout are still
+  under Settings, and the old MangaDex, MangaFire, Graphite, Sepia and System themes are
+  still there to pick from.
+
 ## 0.9.4
 
 Every source page now opens looking like that source's website.
