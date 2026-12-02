@@ -4,6 +4,21 @@ Every version built from this repository is published as a GitHub release tagged
 `v<version>`, with the unsigned ipa attached as `Aidoku-<version>.ipa`.
 The version comes from the `VERSION` file at the root of the repository.
 
+## 0.9.7
+
+The home page now opens on a full feed instead of an empty shell.
+
+- A spotlight card at the top of the page features the number one trending title with its
+  cover, source and a Read now button.
+- Trending now, Latest updates and New titles are pulled live from the installed sources
+  (MangaDex and MangaFire first), so the page has covers on it the first time the app opens,
+  before you have read or followed anything.
+- View all on a rail opens that source's own listing page, and the channel chips under the
+  search bar jump to a section.
+- Skeleton placeholders shimmer while the feed loads, and pull to refresh rebuilds it.
+- Covers in the trending rail carry their rank, and every rail shows the source the title
+  came from.
+
 ## 0.9.6
 
 The adult sources are gone, and the home page sits closer to the two sites.
