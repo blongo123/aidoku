@@ -4,6 +4,23 @@ Every version built from this repository is published as a GitHub release tagged
 `v<version>`, with the unsigned ipa attached as `Aidoku-<version>.ipa`.
 The version comes from the `VERSION` file at the root of the repository.
 
+## 0.9.4
+
+Every source page now opens looking like that source's website.
+
+- Each source gets its own masthead: MangaDex draws its wordmark on the page with an
+  accent rule, MangaFire, Asura, Bato and Flame draw a gradient band, and Comix,
+  Manga Plus, MangaPill, WeebCentral, MangaKakalot, MangaReader and KunManga draw a
+  solid band.
+- Section titles follow the site: uppercase with an accent bar on MangaDex, Manga Plus,
+  Bato, MangaKakalot, MangaReader and KunManga, an accent underline on MangaFire, Asura
+  and WeebCentral, and an accent capsule on Comix, MangaPill and Flame.
+- The Home / Popular / Recently Added chips take the site's own button shape: square on
+  MangaDex and Manga Plus, softly rounded on MangaFire and Bato, pills on Comix and
+  MangaPill.
+- Wordmarks and taglines name the site you are in, so its page reads like its
+  counterpart.
+
 ## 0.9.3
 
 Sources look and feel like their own websites.
