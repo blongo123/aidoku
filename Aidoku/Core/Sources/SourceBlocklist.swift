@@ -60,3 +60,19 @@ enum SourceBlocklist {
         value.lowercased().filter { $0.isLetter || $0.isNumber }
     }
 }
+
+extension SourceManager {
+    /// Deletes the blocked sources from the device. Safe to run on every launch.
+    func removeBlockedSources() async {
+        let blockedKeys: [String] = await CoreDataManager.shared.container.performBackgroundTask { context in
+            CoreDataManager.shared.getSources(context: context)
+                .compactMap(\.id)
+                .filter { SourceBlocklist.isBlocked(sourceId: $0) }
+        }
+        guard !blockedKeys.isEmpty else { return }
+        for key in blockedKeys {
+            LogManager.logger.info("Removing blocked source \(key)")
+            await remove(sourceKey: key)
+        }
+    }
+}

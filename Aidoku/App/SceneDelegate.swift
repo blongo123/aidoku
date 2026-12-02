@@ -40,6 +40,10 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             ])
         }
 
+        Task {
+            await SourceManager.shared.removeBlockedSources()
+        }
+
         if let url = connectionOptions.urlContexts.first?.url {
             UIApplication.shared.appDelegate?.handleUrl(url: url)
         }

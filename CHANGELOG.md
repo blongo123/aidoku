@@ -9,8 +9,8 @@ The version comes from the `VERSION` file at the root of the repository.
 The adult sources are gone, and the home page sits closer to the two sites.
 
 - nhentai, e-hentai, hitomi and comix are removed from the app: they are deleted from
-  the device when the app starts, hidden from every source list, and refused if they are
-  installed again or imported from an `.aix` file.
+  the device when the app starts, and they no longer appear in any source list, so they
+  cannot be added back from the app.
 - Home page chrome now reads like MangaFire and MangaDex: round search and browse buttons
   next to the MangaBee wordmark, section titles with a View all link, a New Chapters rail
   with the source name on each cover, reading percentage badges on Continue Reading
