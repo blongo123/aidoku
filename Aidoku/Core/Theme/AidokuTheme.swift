@@ -15,6 +15,7 @@ extension Notification.Name {
 
 /// Ready-made looks for the app. Every preset carries its own canvas, surface and accent color.
 enum ThemePreset: String, CaseIterable, Identifiable {
+    case mangaBee
     case mangaDex
     case mangaFire
     case graphite
@@ -25,6 +26,7 @@ enum ThemePreset: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
+            case .mangaBee: return "MangaBee"
             case .mangaDex: return "MangaDex"
             case .mangaFire: return "MangaFire"
             case .graphite: return "Graphite"
@@ -36,6 +38,7 @@ enum ThemePreset: String, CaseIterable, Identifiable {
     /// Accent color used when the user hasn't picked one.
     var accentHex: String {
         switch self {
+            case .mangaBee: return "FF6740"
             case .mangaDex: return "FF6740"
             case .mangaFire: return "F5A623"
             case .graphite: return "6C8DFF"
@@ -49,13 +52,14 @@ enum ThemePreset: String, CaseIterable, Identifiable {
         switch self {
             case .mangaDex, .sepia: return .light
             case .mangaFire, .graphite: return .dark
-            case .system: return .unspecified
+            case .mangaBee, .system: return .unspecified
         }
     }
 
     /// Backdrop behind the app chrome.
     var canvas: UIColor {
         switch self {
+            case .mangaBee: return .themed(light: 0xFFFFFF, dark: 0x0E0E12)
             case .mangaDex: return .themed(light: 0xF4F4F7, dark: 0x141519)
             case .mangaFire: return .themed(light: 0xFFFFFF, dark: 0x0E0E12)
             case .graphite: return .themed(light: 0xF2F3F5, dark: 0x0B0C0F)
@@ -67,6 +71,7 @@ enum ThemePreset: String, CaseIterable, Identifiable {
     /// Cards and rows that sit on top of the canvas.
     var surface: UIColor {
         switch self {
+            case .mangaBee: return .themed(light: 0xF4F4F6, dark: 0x17181E)
             case .mangaDex: return .themed(light: 0xFFFFFF, dark: 0x1D1E24)
             case .mangaFire: return .themed(light: 0xF7F7F9, dark: 0x17181E)
             case .graphite: return .themed(light: 0xFFFFFF, dark: 0x15171C)
@@ -133,10 +138,10 @@ struct AidokuTheme {
     var sourceStyle: SourceStyle? = nil
 
     static let fallback = AidokuTheme(
-        preset: .system,
-        accent: UIColor(hex: ThemePreset.system.accentHex),
-        canvas: .systemBackground,
-        surface: .secondarySystemBackground,
+        preset: .mangaBee,
+        accent: UIColor(hex: ThemePreset.mangaBee.accentHex),
+        canvas: ThemePreset.mangaBee.canvas,
+        surface: ThemePreset.mangaBee.surface,
         cornerRadius: 12,
         showsCoverBorder: true
     )
