@@ -4,6 +4,22 @@ Every version built from this repository is published as a GitHub release tagged
 `v<version>`, with the unsigned ipa attached as `Aidoku-<version>.ipa`.
 The version comes from the `VERSION` file at the root of the repository.
 
+## 0.9.8
+
+The tab bar is gone: MangaBee opens straight into the feed.
+
+- The row of Home, Library, History, Settings and Search tabs at the bottom of the app
+  is gone, and the feed now fills the screen from the top edge to the bottom one, the way
+  MangaFire does. The empty navigation bar that used to sit above the wordmark is gone too.
+- A menu button next to the search button opens the MangaBee panel: Library, History,
+  Downloads, Search, Browse sources and Settings all live there, so the feed is the only
+  chrome you see.
+- Search keeps a home button in its navigation bar, so opening search from a series page
+  no longer leaves you without a way back to the feed.
+- The feed dropped the Your Sources rail, the Browse all sources card and the footer,
+  leaving only artwork, titles, chapters and progress badges on the page.
+- Placeholder metadata such as "Unknown" is no longer drawn under covers.
+
 ## 0.9.7
 
 The home page now opens on a full feed instead of an empty shell.
