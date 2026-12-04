@@ -2,8 +2,9 @@
 //  MangaBeeShell.swift
 //  Aidoku
 //
-//  MangaBee has no tab bar: the feed fills the screen and everything else is
-//  reached from the menu on the home page.
+//  MangaBee has no tab bar. The tab bar controller stays in place because the rest
+//  of the app reaches its tabs programmatically, but the bar itself is taken out of
+//  the view hierarchy, so no iOS version can draw it.
 //
 
 import UIKit
@@ -11,31 +12,49 @@ import UIKit
 final class MangaBeeShellController: TabBarController {
     override func viewDidLoad() {
         super.viewDidLoad()
-        hideTabBar()
+        removeTabBar()
         hideHomeNavigationBar()
         addSearchHomeButton()
     }
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        hideTabBar()
+        removeTabBar()
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        removeTabBar()
     }
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
-        hideTabBar()
+        removeTabBar()
     }
 
-    /// Keeps the bar hidden, even on the screens that still ask for it back.
-    private func hideTabBar() {
-        if #available(iOS 26.0, *) {
+    override func viewSafeAreaInsetsDidChange() {
+        super.viewSafeAreaInsetsDidChange()
+        removeTabBar()
+    }
+
+    // MARK: Tab bar
+
+    /// Hiding the bar is not enough on every version, so it is also detached from the
+    /// view it is drawn in. Anything that tries to show it again loses it on the next
+    /// layout pass.
+    private func removeTabBar() {
+        if #available(iOS 18.0, *) {
             if !isTabBarHidden {
                 isTabBarHidden = true
             }
-        } else if !tabBar.isHidden {
-            tabBar.isHidden = true
         }
+        guard tabBar.superview != nil else { return }
+        tabBar.isUserInteractionEnabled = false
+        tabBar.isHidden = true
+        tabBar.removeFromSuperview()
     }
+
+    // MARK: Navigation bar
 
     private var homeNavigationController: UINavigationController? {
         viewControllers?.first as? UINavigationController
