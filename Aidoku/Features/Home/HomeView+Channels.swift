@@ -15,11 +15,14 @@ extension HomeView {
 
     var channels: [Channel] {
         var list: [Channel] = []
-        if !viewModel.continueReading.isEmpty {
+        if options.showContinueReading && !viewModel.continueReading.isEmpty {
             list.append(Channel(id: "section.continue", title: NSLocalizedString("Continue", comment: "")))
         }
-        for rail in feed.rails {
+        for rail in visibleRails {
             list.append(Channel(id: "section.\(rail.id)", title: rail.title))
+        }
+        if options.showChapterList && !viewModel.updates.isEmpty {
+            list.append(Channel(id: "section.chapters", title: NSLocalizedString("Chapters", comment: "")))
         }
         return list
     }
@@ -49,7 +52,7 @@ extension HomeView {
                     .buttonStyle(.plain)
                 }
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, 16)
         }
     }
 }
