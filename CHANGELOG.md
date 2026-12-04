@@ -4,6 +4,22 @@ Every version built from this repository is published as a GitHub release tagged
 `v<version>`, with the unsigned ipa attached as `Aidoku-<version>.ipa`.
 The version comes from the `VERSION` file at the root of the repository.
 
+## 0.9.9
+
+The tab bar is really gone this time, and the feed has a MangaDex and MangaFire shape.
+
+- The tab bar is taken out of the view hierarchy instead of only being hidden, so no iOS
+  version can draw it over the feed. The row of Home, Library, History, Settings and Search
+  buttons at the bottom of the screen is gone for good.
+- The header is the MangaFire bar: the wordmark on the left and round search, browse and
+  menu buttons on the right, with the MangaDex style search field underneath it.
+- Latest updates are drawn as a list of rows, the way MangaDex lists them: cover, title,
+  chapter badge, source and how long ago the chapter came out.
+- The page ends with a browse card that opens the source list.
+- There is a new MangaBee settings page behind the menu's Settings row: switch the trending,
+  latest, new titles, continue reading and chapter list rows on or off, pick compact covers,
+  and jump to the rest of the app's settings from there.
+
 ## 0.9.8
 
 The tab bar is gone: MangaBee opens straight into the feed.
@@ -73,8 +89,8 @@ Every source page now opens looking like that source's website.
   accent rule, MangaFire, Asura, Bato and Flame draw a gradient band, and Comix,
   Manga Plus, MangaPill, WeebCentral, MangaKakalot, MangaReader and KunManga draw a
   solid band.
-- Section titles follow the site: uppercase with an accent bar on MangaDex, Manga Plus,
-  Bato, MangaKakalot, MangaReader and KunManga, an accent underline on MangaFire, Asura
+- Section titles follow the site: uppercase with an accent bar on MangaDex,
+  Manga Plus, Bato, MangaKakalot, MangaReader and KunManga, an accent underline on MangaFire, Asura
   and WeebCentral, and an accent capsule on Comix, MangaPill and Flame.
 - The Home / Popular / Recently Added chips take the site's own button shape: square on
   MangaDex and Manga Plus, softly rounded on MangaFire and Bato, pills on Comix and
