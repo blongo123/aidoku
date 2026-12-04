@@ -17,6 +17,7 @@ struct HomeView: View {
     @StateObject var viewModel = ViewModel()
     @StateObject var feed = DiscoverFeed()
     @ObservedObject var themeObserver: ThemeObserver = .shared
+    @ObservedObject var options = MangaBeeOptions.shared
     @EnvironmentObject var path: NavigationCoordinator
 
     @State var showMenu = false
@@ -27,13 +28,29 @@ struct HomeView: View {
     var surface: Color { Color(uiColor: theme.surface) }
     var canvas: Color { Color(uiColor: theme.canvas) }
 
-    let cardWidth: CGFloat = 118
-    let cardHeight: CGFloat = 168
+    var cardWidth: CGFloat { options.cardWidth }
+    var cardHeight: CGFloat { options.cardHeight }
+
+    /// The rows the settings page left turned on.
+    var visibleRails: [FeedRail] {
+        feed.rails.filter { rail in
+            switch rail.id {
+                case "trending":
+                    return options.showTrending
+                case "latest":
+                    return options.showLatest
+                case "new":
+                    return options.showNewTitles
+                default:
+                    return true
+            }
+        }
+    }
 
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
+                VStack(alignment: .leading, spacing: 22) {
                     header
                     searchField
                     if !channels.isEmpty {
@@ -41,8 +58,8 @@ struct HomeView: View {
                     }
                     content
                 }
-                .padding(.top, 6)
-                .padding(.bottom, 36)
+                .padding(.top, 4)
+                .padding(.bottom, 32)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .background(canvas.ignoresSafeArea())
@@ -87,35 +104,7 @@ struct HomeView: View {
             case .downloads:
                 pushScreen(DownloadsView())
             case .settings:
-                pushScreen(SettingsView())
-        }
-    }
-
-    // MARK: Content
-
-    @ViewBuilder
-    private var content: some View {
-        if feed.isLoading {
-            skeleton
-        } else {
-            if let spotlight = feed.spotlight {
-                hero(spotlight)
-                    .padding(.horizontal, 20)
-            }
-            if !viewModel.continueReading.isEmpty {
-                continueReadingSection
-                    .id("section.continue")
-            }
-            ForEach(feed.rails) { rail in
-                railSection(rail)
-                    .id("section.\(rail.id)")
-            }
-            if feed.spotlight == nil && feed.rails.isEmpty {
-                emptyCard
-            }
-            if !viewModel.updates.isEmpty {
-                newChaptersSection
-            }
+                pushScreen(MangaBeeSettingsView())
         }
     }
 }
