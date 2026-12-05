@@ -24,7 +24,7 @@ extension HomeView {
                         .buttonStyle(.plain)
                     }
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, 16)
             }
         }
     }
@@ -45,7 +45,7 @@ extension HomeView {
                         .buttonStyle(.plain)
                     }
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, 16)
             }
         }
     }
@@ -75,21 +75,21 @@ extension HomeView {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(surface)
         .clipShape(RoundedRectangle(cornerRadius: 12))
-        .padding(.horizontal, 20)
+        .padding(.horizontal, 16)
     }
 
     var skeleton: some View {
         VStack(alignment: .leading, spacing: 26) {
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .fill(surface)
-                .frame(height: 232)
-                .padding(.horizontal, 20)
+                .frame(height: 170)
+                .padding(.horizontal, 16)
             ForEach(0..<2, id: \.self) { _ in
                 VStack(alignment: .leading, spacing: 12) {
                     RoundedRectangle(cornerRadius: 6)
                         .fill(surface)
                         .frame(width: 130, height: 18)
-                        .padding(.horizontal, 20)
+                        .padding(.horizontal, 16)
                     HStack(spacing: 14) {
                         ForEach(0..<4, id: \.self) { _ in
                             RoundedRectangle(cornerRadius: 8)
@@ -97,7 +97,7 @@ extension HomeView {
                                 .frame(width: cardWidth, height: cardHeight)
                         }
                     }
-                    .padding(.horizontal, 20)
+                    .padding(.horizontal, 16)
                 }
             }
         }

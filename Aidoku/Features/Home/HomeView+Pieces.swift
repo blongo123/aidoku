@@ -13,19 +13,15 @@ extension HomeView {
         showsAll: Bool = false,
         action: (() -> Void)? = nil
     ) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Rectangle()
-                .fill(accent)
-                .frame(width: 3, height: 16)
-                .clipShape(Capsule())
-                .offset(y: 2)
+        HStack(alignment: .center, spacing: 8) {
             Text(title)
-                .font(.system(size: 18, weight: .bold))
+                .font(.system(size: 20, weight: .bold))
                 .foregroundColor(.primary)
+                .lineLimit(1)
             Spacer(minLength: 0)
             if showsAll, let action {
                 Button(action: action) {
-                    HStack(spacing: 4) {
+                    HStack(spacing: 3) {
                         Text(NSLocalizedString("View all", comment: ""))
                             .font(.system(size: 13, weight: .semibold))
                         Image(systemName: "chevron.right")
@@ -36,11 +32,25 @@ extension HomeView {
                 .buttonStyle(.plain)
             }
         }
-        .padding(.horizontal, 20)
+        .padding(.horizontal, 16)
+    }
+
+    /// The names the two sites give these rows.
+    func railTitle(_ rail: FeedRail) -> String {
+        switch rail.id {
+            case "trending":
+                return NSLocalizedString("Popular New Titles", comment: "")
+            case "latest":
+                return NSLocalizedString("Latest Updates", comment: "")
+            case "new":
+                return NSLocalizedString("Recommended for You", comment: "")
+            default:
+                return rail.title
+        }
     }
 
     func readingCard(_ item: HomeItem) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 5) {
             MangaCoverView(
                 source: item.source,
                 coverImage: item.cover,
@@ -52,18 +62,18 @@ extension HomeView {
                     percentBadge(progress)
                 }
             }
+            metaRow(chapter: item.subtitle, time: item.time, width: cardWidth)
             Text(item.title)
                 .font(.system(size: 12, weight: .semibold))
-                .foregroundColor(.primary)
+                .foregroundColor(accent)
                 .lineLimit(2)
                 .multilineTextAlignment(.leading)
                 .frame(width: cardWidth, alignment: .leading)
-            metaRow(chapter: item.subtitle, time: item.time, width: cardWidth)
         }
     }
 
     func updateCard(_ item: HomeItem) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 5) {
             MangaCoverView(
                 source: item.source,
                 coverImage: item.cover,
@@ -86,7 +96,7 @@ extension HomeView {
             metaRow(chapter: item.subtitle, time: item.time, width: cardWidth)
             Text(item.title)
                 .font(.system(size: 12, weight: .semibold))
-                .foregroundColor(.primary)
+                .foregroundColor(accent)
                 .lineLimit(2)
                 .multilineTextAlignment(.leading)
                 .frame(width: cardWidth, alignment: .leading)

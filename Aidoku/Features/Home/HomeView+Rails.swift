@@ -2,7 +2,7 @@
 //  HomeView+Rails.swift
 //  Aidoku
 //
-//  The rows of manga pulled from the sources.
+//  The rows of manga pulled from the sources, in MangaFire's card layout.
 //
 
 import SwiftUI
@@ -10,7 +10,7 @@ import SwiftUI
 extension HomeView {
     func railSection(_ rail: FeedRail) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            sectionHeader(rail.title, showsAll: rail.listing != nil) {
+            sectionHeader(railTitle(rail), showsAll: rail.listing != nil) {
                 open(rail: rail)
             }
             ScrollView(.horizontal, showsIndicators: false) {
@@ -24,13 +24,13 @@ extension HomeView {
                         .buttonStyle(.plain)
                     }
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, 16)
             }
         }
     }
 
     func railCard(_ item: FeedItem) -> some View {
-        VStack(alignment: .leading, spacing: 7) {
+        VStack(alignment: .leading, spacing: 5) {
             MangaCoverView(
                 source: item.source,
                 coverImage: item.cover,
@@ -40,7 +40,7 @@ extension HomeView {
             .overlay(alignment: .bottomLeading) {
                 if let rank = item.rank {
                     Text("\(rank)")
-                        .font(.system(size: 30, weight: .black, design: .rounded))
+                        .font(.system(size: 28, weight: .black, design: .rounded))
                         .foregroundColor(.white)
                         .shadow(color: .black.opacity(0.65), radius: 5, x: 0, y: 2)
                         .padding(.leading, 8)
@@ -48,7 +48,7 @@ extension HomeView {
                 }
             }
             .overlay(alignment: .topLeading) {
-                if let sourceName = item.sourceName, !sourceName.isEmpty, item.rank == nil {
+                if let sourceName = displayable(item.sourceName), item.rank == nil {
                     Text(sourceName.uppercased())
                         .font(.system(size: 8, weight: .heavy))
                         .kerning(0.3)
@@ -60,12 +60,7 @@ extension HomeView {
                         .padding(6)
                 }
             }
-            Text(item.title)
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundColor(.primary)
-                .lineLimit(2)
-                .multilineTextAlignment(.leading)
-                .frame(width: cardWidth, alignment: .leading)
+            .padding(.bottom, 1)
             if let subtitle = displayable(item.subtitle) {
                 Text(subtitle)
                     .font(.system(size: 11))
@@ -73,6 +68,12 @@ extension HomeView {
                     .lineLimit(1)
                     .frame(width: cardWidth, alignment: .leading)
             }
+            Text(item.title)
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundColor(accent)
+                .lineLimit(2)
+                .multilineTextAlignment(.leading)
+                .frame(width: cardWidth, alignment: .leading)
         }
         .frame(width: cardWidth, alignment: .leading)
     }
