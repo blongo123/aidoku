@@ -6,19 +6,26 @@ The version comes from the `VERSION` file at the root of the repository.
 
 ## 0.9.9
 
-The tab bar is really gone this time, and the feed has a MangaDex and MangaFire shape.
+The bottom bar is gone for good, and the app opens on a MangaDex and MangaFire page.
 
-- The tab bar is taken out of the view hierarchy instead of only being hidden, so no iOS
-  version can draw it over the feed. The row of Home, Library, History, Settings and Search
-  buttons at the bottom of the screen is gone for good.
-- The header is the MangaFire bar: the wordmark on the left and round search, browse and
-  menu buttons on the right, with the MangaDex style search field underneath it.
-- Latest updates are drawn as a list of rows, the way MangaDex lists them: cover, title,
-  chapter badge, source and how long ago the chapter came out.
-- The page ends with a browse card that opens the source list.
-- There is a new MangaBee settings page behind the menu's Settings row: switch the trending,
-  latest, new titles, continue reading and chapter list rows on or off, pick compact covers,
-  and jump to the rest of the app's settings from there.
+- The tab bar is taken out of the view hierarchy instead of only being hidden: the bar and the
+  floating search button iOS 26 draws next to it are detached on every layout pass, so no iOS
+  version can put the row of Home, Library, History, Settings and Search buttons back on screen.
+- The landing page opens the way both sites do: the menu button on the left, the MangaBee
+  wordmark next to it, and round search and settings buttons on the right. The search box and
+  the row of Trending now, Latest updates and Sources chips are gone; nothing sits under the
+  header any more.
+- The spotlight is MangaDex's carousel card: cover on the left, title and author on the right,
+  a source tag, a Read now button, and arrows with a 1/10 counter underneath.
+- Rows are MangaFire's cards: cover with the source tag, the metadata line above the title,
+  and the title in the accent colour. Row names follow the sites: Popular New Titles,
+  Latest Updates and Recommended for You.
+- Section headings are plain bold titles with a View all link, the way both sites head a row.
+- Latest Updates is a list of rows as on MangaDex: cover, title, chapter badge, source, and how
+  long ago the chapter came out.
+- The MangaBee settings page is the app's hub now. It has Library, History, Downloads and
+  Browse sources at the top, the feed switches and compact covers below them, a row into the
+  rest of the app's settings, and the version at the bottom. The menu's Settings row opens it.
 
 ## 0.9.8
 
