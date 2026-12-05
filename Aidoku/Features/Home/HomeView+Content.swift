@@ -13,23 +13,20 @@ extension HomeView {
         if feed.isLoading {
             skeleton
         } else {
-            if options.showTrending, let spotlight = feed.spotlight {
-                hero(spotlight)
+            if options.showTrending && !heroItems.isEmpty {
+                heroCarousel
                     .padding(.horizontal, 16)
             }
             if options.showContinueReading && !viewModel.continueReading.isEmpty {
                 continueReadingSection
-                    .id("section.continue")
             }
             ForEach(visibleRails) { rail in
                 railSection(rail)
-                    .id("section.\(rail.id)")
             }
             if options.showChapterList && !viewModel.updates.isEmpty {
                 latestSection()
-                    .id("section.chapters")
             }
-            if feed.spotlight == nil && visibleRails.isEmpty && viewModel.updates.isEmpty {
+            if heroItems.isEmpty && visibleRails.isEmpty && viewModel.updates.isEmpty {
                 emptyCard
             }
             browseFooter
