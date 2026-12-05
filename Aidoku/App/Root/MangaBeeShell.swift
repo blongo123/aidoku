@@ -3,8 +3,8 @@
 //  Aidoku
 //
 //  MangaBee has no tab bar. The tab bar controller stays in place because the rest
-//  of the app reaches its tabs programmatically, but the bar itself is taken out of
-//  the view hierarchy, so no iOS version can draw it.
+//  of the app reaches its tabs programmatically, but every bar it draws is taken out
+//  of the view hierarchy, so no iOS version can put it on screen.
 //
 
 import UIKit
@@ -39,19 +39,36 @@ final class MangaBeeShellController: TabBarController {
 
     // MARK: Tab bar
 
-    /// Hiding the bar is not enough on every version, so it is also detached from the
-    /// view it is drawn in. Anything that tries to show it again loses it on the next
-    /// layout pass.
+    /// Hiding the bar is not enough on every version: newer systems draw the bar in a
+    /// platter of their own next to it, so anything bar shaped is detached from the
+    /// hierarchy. Whatever tries to bring it back loses it on the next layout pass.
     private func removeTabBar() {
         if #available(iOS 18.0, *) {
             if !isTabBarHidden {
                 isTabBarHidden = true
             }
         }
+        detachBarViews(in: view)
         guard tabBar.superview != nil else { return }
         tabBar.isUserInteractionEnabled = false
         tabBar.isHidden = true
         tabBar.removeFromSuperview()
+    }
+
+    private func detachBarViews(in container: UIView) {
+        for subview in container.subviews where isBarView(subview) {
+            subview.isUserInteractionEnabled = false
+            subview.isHidden = true
+            subview.removeFromSuperview()
+        }
+    }
+
+    private func isBarView(_ view: UIView) -> Bool {
+        if view is UITabBar {
+            return true
+        }
+        let name = String(describing: type(of: view))
+        return name.contains("TabBar") && !name.contains("Item")
     }
 
     // MARK: Navigation bar

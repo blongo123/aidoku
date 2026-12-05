@@ -21,6 +21,8 @@ struct HomeView: View {
     @EnvironmentObject var path: NavigationCoordinator
 
     @State var showMenu = false
+    /// Which title the spotlight card is showing.
+    @State var heroIndex = 0
     @State private var pendingRoute: MangaBeeMenuRoute?
 
     var theme: AidokuTheme { themeObserver.theme }
@@ -48,31 +50,25 @@ struct HomeView: View {
     }
 
     var body: some View {
-        ScrollViewReader { proxy in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
-                    header
-                    searchField
-                    if !channels.isEmpty {
-                        channelBar(proxy)
-                    }
-                    content
-                }
-                .padding(.top, 4)
-                .padding(.bottom, 32)
-                .frame(maxWidth: .infinity, alignment: .leading)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
+                header
+                content
             }
-            .background(canvas.ignoresSafeArea())
-            .refreshable {
-                await viewModel.reload()
-                await feed.load()
-            }
-            .onAppear {
-                setNavigationBarHidden(true)
-                Task {
-                    await viewModel.loadIfNeeded()
-                    await feed.loadIfNeeded()
-                }
+            .padding(.top, 6)
+            .padding(.bottom, 40)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .background(canvas.ignoresSafeArea())
+        .refreshable {
+            await viewModel.reload()
+            await feed.load()
+        }
+        .onAppear {
+            setNavigationBarHidden(true)
+            Task {
+                await viewModel.loadIfNeeded()
+                await feed.loadIfNeeded()
             }
         }
         .sheet(isPresented: $showMenu, onDismiss: openPendingRoute) {

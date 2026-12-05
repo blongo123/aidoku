@@ -2,7 +2,8 @@
 //  HomeView+Latest.swift
 //  Aidoku
 //
-//  The new chapters list, drawn the way MangaDex lists them.
+//  The new chapters list, drawn the way MangaDex lists them, and the card that
+//  ends the page.
 //
 
 import SwiftUI
@@ -11,7 +12,7 @@ extension HomeView {
     func latestSection() -> some View {
         let items = Array(viewModel.updates.prefix(8))
         return VStack(alignment: .leading, spacing: 12) {
-            sectionHeader(NSLocalizedString("Latest updates", comment: ""), showsAll: true) {
+            sectionHeader(NSLocalizedString("Latest Updates", comment: ""), showsAll: true) {
                 pushScreen(HistoryView())
             }
             VStack(spacing: 0) {
