@@ -4,6 +4,17 @@ Every version built from this repository is published as a GitHub release tagged
 `v<version>`, with the unsigned ipa attached as `Aidoku-<version>.ipa`.
 The version comes from the `VERSION` file at the root of the repository.
 
+## 0.9.10
+
+MangaDex and MangaFire now come installed by default, so the home page fills up without any setup.
+
+- On first launch Aidoku installs MangaDex and MangaFire by itself, so the MangaDex spotlight
+  and the MangaFire rows (Popular New Titles, Latest Updates, Recommended for You) load straight
+  away instead of the "Add a source" card. If the phone is offline at that moment, the two
+  sources are installed on the next launch.
+- The Aidoku Community Sources list is set up by default, so the two sources receive updates
+  from the list and Browse can add more sources. A source you remove stays removed.
+
 ## 0.9.9
 
 The bottom bar is gone for good, and the app opens on a MangaDex and MangaFire page.
@@ -66,8 +77,8 @@ The home page now opens on a full feed instead of an empty shell.
 
 The adult sources are gone, and the home page sits closer to the two sites.
 
-- nhentai, e-hentai, hitomi and comix are removed from the app: they are deleted from
-  the device when the app starts, and they no longer appear in any source list, so they
+- nhentai, e-hentai, hitomi and comix are removed from the app: they are deleted from the
+  device when the app starts, and they no longer appear in any source list, so they
   cannot be added back from the app.
 - Home page chrome now reads like MangaFire and MangaDex: round search and browse buttons
   next to the MangaBee wordmark, section titles with a View all link, a New Chapters rail
@@ -100,8 +111,8 @@ Every source page now opens looking like that source's website.
   accent rule, MangaFire, Asura, Bato and Flame draw a gradient band, and Comix,
   Manga Plus, MangaPill, WeebCentral, MangaKakalot, MangaReader and KunManga draw a
   solid band.
-- Section titles follow the site: uppercase with an accent bar on MangaDex, Manga Plus,
-  Bato, MangaKakalot, MangaReader and KunManga, an accent underline on MangaFire, Asura
+- Section titles follow the site: uppercase with an accent bar on MangaDex,
+  Manga Plus, Bato, MangaKakalot, MangaReader and KunManga, an accent underline on MangaFire, Asura
   and WeebCentral, and an accent capsule on Comix, MangaPill and Flame.
 - The Home / Popular / Recently Added chips take the site's own button shape: square on
   MangaDex and Manga Plus, softly rounded on MangaFire and Bato, pills on Comix and
