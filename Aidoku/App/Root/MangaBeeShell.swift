@@ -15,6 +15,9 @@ final class MangaBeeShellController: TabBarController {
         removeTabBar()
         hideHomeNavigationBar()
         addSearchHomeButton()
+        Task {
+            await SourceManager.shared.installDefaultSourcesIfNeeded()
+        }
     }
 
     override func viewWillAppear(_ animated: Bool) {
