@@ -4,6 +4,22 @@ Every version built from this repository is published as a GitHub release tagged
 `v<version>`, with the unsigned ipa attached as `Aidoku-<version>.ipa`.
 The version comes from the `VERSION` file at the root of the repository.
 
+## 0.9.11
+
+Startup no longer shows the empty page, search has a way out, and the filter sheet carries every source filter.
+
+- The home page waits for MangaDex and MangaFire on the first launch instead of drawing the
+  "Add a source" card and then replacing it. The placeholders stay up until the feed has its
+  rows, so nothing jumps into place after launch.
+- Search has a Back button under the filter chips. It stays on screen the whole time, also
+  while the keyboard is open, and returns to the feed.
+- The filter sheet now lists the filters of each installed source below the app's Content
+  Rating, Languages and Sources filters: MangaDex's author, sort, original language, content
+  rating, status, demographic, content, format, genre, theme and other options, and MangaFire's
+  author, artist, sort, type, content rating, genres, themes, demographic, status, release year
+  and minimum chapters. The chosen values are sent to the source with the search and filter
+  its results.
+
 ## 0.9.10
 
 MangaDex and MangaFire now come installed by default, so the home page fills up without any setup.
