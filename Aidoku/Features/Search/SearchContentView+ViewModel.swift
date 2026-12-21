@@ -88,24 +88,13 @@ extension SearchContentView.ViewModel {
 
     func updateFilters(_ filters: [FilterValue]) {
         self.filters = filters
-        if !searchQuery.isEmpty {
-            searchTask?.cancel()
-            searchTask = Task {
-                isLoading = true
-
-                let filteredSources: [AidokuRunner.Source] = filteredSources()
-
-                // remove filtered out sources
-                results.removeAll { result in
-                    !filteredSources.contains(where: { $0.key == result.source.key })
-                }
-
-                // add sources that weren't included before
-                let newSources = filteredSources.filter { source in
-                    !results.contains(where: { $0.source.key == source.key })
-                }
-                await appendFetchedData(query: searchQuery, sources: newSources)
-            }
+        guard !searchQuery.isEmpty else { return }
+        // the filters of a source change its results, so every source runs again
+        searchTask?.cancel()
+        isLoading = true
+        results = []
+        searchTask = Task {
+            await fetchData(query: searchQuery)
         }
     }
 }
@@ -184,12 +173,19 @@ extension SearchContentView.ViewModel {
         // sources freeze if we run too many tasks concurrently, so we limit it
         let maxConcurrentTasks = 3
 
+        // each source gets the filters it knows, without the source key in front of the ids
+        var filtersBySource: [String: [FilterValue]] = [:]
+        for source in sources {
+            filtersBySource[source.key] = SearchSourceFilters.values(for: source.key, in: filters)
+        }
+
         await withTaskGroup(of: (AidokuRunner.Source, AidokuRunner.MangaPageResult?).self) { group in
             // add the initial tasks to the group
             for i in 0..<min(sources.count, maxConcurrentTasks) {
                 let source = sources[i]
+                let sourceFilters = filtersBySource[source.key] ?? []
                 group.addTask {
-                    (source, try? await source.getSearchMangaList(query: query, page: 1, filters: []))
+                    (source, try? await source.getSearchMangaList(query: query, page: 1, filters: sourceFilters))
                 }
             }
 
@@ -198,8 +194,9 @@ extension SearchContentView.ViewModel {
                 if index < sources.count {
                     // once a task completes, we can start a new one if there are still sources left
                     let source = sources[index]
+                    let sourceFilters = filtersBySource[source.key] ?? []
                     group.addTask {
-                        (source, try? await source.getSearchMangaList(query: query, page: 1, filters: []))
+                        (source, try? await source.getSearchMangaList(query: query, page: 1, filters: sourceFilters))
                     }
                     index += 1
                 }

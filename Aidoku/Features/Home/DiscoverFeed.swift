@@ -62,6 +62,10 @@ final class DiscoverFeed: ObservableObject {
     }
 
     func load() async {
+        // MangaDex and MangaFire install on the first launch. Wait for them before
+        // reading the source list, so the feed keeps its placeholders up instead of
+        // drawing the empty page and then replacing it.
+        await SourceManager.shared.prepareDefaultSources()
         let sources = await installedSources()
         guard !sources.isEmpty else {
             spotlight = nil
