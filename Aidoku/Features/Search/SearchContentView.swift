@@ -8,6 +8,11 @@
 import AidokuRunner
 import SwiftUI
 
+extension Notification.Name {
+    /// Posted when the search tab asks to go back to the feed.
+    static let homeCloseSearch = Notification.Name("Aidoku.homeCloseSearch")
+}
+
 struct SearchContentView: View {
     @StateObject private var viewModel: ViewModel
     @Binding private var searchText: String
@@ -15,6 +20,7 @@ struct SearchContentView: View {
     @Binding private var filters: [FilterValue]
     let openResult: (ViewModel.SearchResult) -> Void
     let dismissKeyboard: () -> Void
+    let exitSearch: () -> Void
     let path: NavigationCoordinator
 
     @State private var keyboardOffset: CGFloat = 0
@@ -27,6 +33,7 @@ struct SearchContentView: View {
         filters: Binding<[FilterValue]>,
         openResult: @escaping (ViewModel.SearchResult) -> Void,
         dismissKeyboard: @escaping () -> Void,
+        exitSearch: @escaping () -> Void,
         path: NavigationCoordinator
     ) {
         self._viewModel = StateObject(wrappedValue: viewModel)
@@ -35,43 +42,48 @@ struct SearchContentView: View {
         self._filters = filters
         self.openResult = openResult
         self.dismissKeyboard = dismissKeyboard
+        self.exitSearch = exitSearch
         self.path = path
     }
 
     var body: some View {
-        Group {
-            if searchText.isEmpty && viewModel.history.isEmpty {
-                UnavailableView(
-                    NSLocalizedString("NO_RECENT_SEARCHES"),
-                    systemImage: "magnifyingglass",
-                    description: Text(NSLocalizedString("NO_RECENT_SEARCHES_TEXT"))
-                )
-                .offset(y: -keyboardOffset / 2)
-                .ignoresSafeArea(.all)
-            } else if !searchText.isEmpty && viewModel.resultsIsEmpty {
-                if viewModel.isLoading {
-                    ProgressView()
-                        .progressViewStyle(.circular)
-                        .ignoresSafeArea()
-                } else {
-                    UnavailableView.search(text: searchText)
-                        .ignoresSafeArea()
-                }
-            } else {
-                List {
-                    if searchText.isEmpty {
-                        if !viewModel.history.isEmpty {
-                            historyItems
-                        }
+        VStack(spacing: 0) {
+            exitBar
+            Group {
+                if searchText.isEmpty && viewModel.history.isEmpty {
+                    UnavailableView(
+                        NSLocalizedString("NO_RECENT_SEARCHES"),
+                        systemImage: "magnifyingglass",
+                        description: Text(NSLocalizedString("NO_RECENT_SEARCHES_TEXT"))
+                    )
+                    .offset(y: -keyboardOffset / 2)
+                    .ignoresSafeArea(.all)
+                } else if !searchText.isEmpty && viewModel.resultsIsEmpty {
+                    if viewModel.isLoading {
+                        ProgressView()
+                            .progressViewStyle(.circular)
+                            .ignoresSafeArea()
                     } else {
-                        searchResults
+                        UnavailableView.search(text: searchText)
+                            .ignoresSafeArea()
                     }
+                } else {
+                    List {
+                        if searchText.isEmpty {
+                            if !viewModel.history.isEmpty {
+                                historyItems
+                            }
+                        } else {
+                            searchResults
+                        }
+                    }
+                    .scrollBackgroundHiddenPlease()
+                    .scrollDismissesKeyboardImmediately()
+                    .listStyle(.grouped)
+                    .environment(\.defaultMinListRowHeight, 10)
                 }
-                .scrollBackgroundHiddenPlease()
-                .scrollDismissesKeyboardImmediately()
-                .listStyle(.grouped)
-                .environment(\.defaultMinListRowHeight, 10)
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .detectKeyboardOffset($keyboardOffset)
         .animation(.default, value: viewModel.results)
@@ -88,6 +100,31 @@ struct SearchContentView: View {
         .onChange(of: filters) { newValue in
             viewModel.updateFilters(newValue)
         }
+    }
+
+    /// The way back to the feed, on screen the whole time, also with the keyboard open.
+    var exitBar: some View {
+        HStack(spacing: 0) {
+            Button(action: exitSearch) {
+                HStack(spacing: 5) {
+                    Image(systemName: "chevron.left")
+                        .font(.system(size: 12, weight: .bold))
+                    Text(NSLocalizedString("Back", comment: ""))
+                        .font(.system(size: 14, weight: .semibold))
+                }
+                .foregroundStyle(.primary)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 7)
+                .background(Color(uiColor: .secondarySystemFill))
+                .clipShape(Capsule())
+                .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 4)
+        .padding(.bottom, 8)
     }
 
     var historyItems: some View {
