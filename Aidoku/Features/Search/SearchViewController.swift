@@ -45,6 +45,12 @@ class SearchViewController: UIViewController {
             updateHostingControllers()
         }
     }
+    /// The filters each source defines for itself, next to the app's own three.
+    private var sourceFilters: [AidokuRunner.Filter] = [] {
+        didSet {
+            updateHostingControllers()
+        }
+    }
 
     private var searchTextBinding: Binding<String> {
         .init(
@@ -77,6 +83,10 @@ class SearchViewController: UIViewController {
             openResult: open(result:),
             dismissKeyboard: {
                 self.searchController.searchBar.resignFirstResponder()
+            },
+            exitSearch: {
+                self.searchController.searchBar.resignFirstResponder()
+                NotificationCenter.default.post(name: .homeCloseSearch, object: nil)
             },
             path: NavigationCoordinator(rootViewController: self)
         )
@@ -120,6 +130,7 @@ class SearchViewController: UIViewController {
                 )
             )
         }
+        filters.append(contentsOf: sourceFilters)
         return FilterHeaderView(
             filters: filters,
             enabledFilters: filtersBinding,
@@ -282,6 +293,36 @@ class SearchViewController: UIViewController {
                     break
             }
             return $0
+        }
+
+        await loadSourceFilters()
+    }
+
+    /// Collects the search filters of every installed source. Each filter gets the source
+    /// key in front of its id so two sources can both have a "Content Rating" filter.
+    private func loadSourceFilters() async {
+        var combined: [AidokuRunner.Filter] = []
+        for source in sources {
+            guard let filters = try? await source.getSearchFilters(), !filters.isEmpty else { continue }
+            combined.append(
+                .init(
+                    id: "\(source.key)\(SearchSourceFilters.separator)heading",
+                    title: nil,
+                    hideFromHeader: true,
+                    value: .note(source.name)
+                )
+            )
+            for (index, filter) in filters.enumerated() {
+                combined.append(SearchSourceFilters.scoped(filter, sourceKey: source.key, index: index))
+            }
+        }
+        sourceFilters = combined
+
+        // drop filter values that belong to a source or filter that is gone
+        let validIDs = Set(combined.map(\.id))
+        filters = filters.filter { value in
+            guard value.id.contains(SearchSourceFilters.separator) else { return true }
+            return validIDs.contains(value.id)
         }
     }
 
