@@ -15,8 +15,14 @@ final class MangaBeeShellController: TabBarController {
         removeTabBar()
         hideHomeNavigationBar()
         addSearchHomeButton()
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(returnToFeed),
+            name: .homeCloseSearch,
+            object: nil
+        )
         Task {
-            await SourceManager.shared.installDefaultSourcesIfNeeded()
+            await SourceManager.shared.prepareDefaultSources()
         }
     }
 

@@ -17,6 +17,23 @@ extension SourceManager {
     /// user deletes is not put back on the next launch.
     private static let installedDefaultsKey = "DefaultSources.installed"
 
+    /// The install of this launch. The shell starts it and the feed waits for it, so
+    /// the work runs once and the feed does not draw the empty page while it runs.
+    private static var defaultInstallTask: Task<Void, Never>?
+
+    /// Runs the default source install once and waits for it to finish.
+    func prepareDefaultSources() async {
+        if let task = Self.defaultInstallTask {
+            await task.value
+            return
+        }
+        let task = Task {
+            await self.installDefaultSourcesIfNeeded()
+        }
+        Self.defaultInstallTask = task
+        await task.value
+    }
+
     /// Installs MangaDex and MangaFire from the loaded source lists when they are missing.
     func installDefaultSourcesIfNeeded() async {
         await waitForSourcesLoad()
