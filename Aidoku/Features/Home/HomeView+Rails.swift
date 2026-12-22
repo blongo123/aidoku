@@ -50,13 +50,13 @@ extension HomeView {
             .overlay(alignment: .topLeading) {
                 if let sourceName = displayable(item.sourceName), item.rank == nil {
                     Text(sourceName.uppercased())
-                        .font(.system(size: 8, weight: .heavy))
+                        .font(.system(size: 9, weight: .bold))
                         .kerning(0.3)
                         .foregroundColor(.white)
                         .lineLimit(1)
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 3)
-                        .background(Capsule().fill(Color.black.opacity(0.62)))
+                        .padding(.horizontal, 5)
+                        .padding(.vertical, 2)
+                        .background(RoundedRectangle(cornerRadius: 4, style: .continuous).fill(accent))
                         .padding(6)
                 }
             }
@@ -69,8 +69,8 @@ extension HomeView {
                     .frame(width: cardWidth, alignment: .leading)
             }
             Text(item.title)
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundColor(accent)
+                .font(.system(size: 13, weight: .bold))
+                .foregroundColor(.primary)
                 .lineLimit(2)
                 .multilineTextAlignment(.leading)
                 .frame(width: cardWidth, alignment: .leading)

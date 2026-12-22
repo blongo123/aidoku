@@ -15,7 +15,6 @@ extension HomeView {
         } else {
             if options.showTrending && !heroItems.isEmpty {
                 heroCarousel
-                    .padding(.horizontal, 16)
             }
             if options.showContinueReading && !viewModel.continueReading.isEmpty {
                 continueReadingSection

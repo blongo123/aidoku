@@ -2,8 +2,9 @@
 //  HomeView+Chrome.swift
 //  Aidoku
 //
-//  The header at the top of the feed: the menu on the left like MangaDex, the
-//  wordmark next to it, and search and settings on the right like MangaFire.
+//  The header at the top of the feed, drawn like MangaDex's navigation bar:
+//  round accent buttons for the menu, search and settings, with the wordmark
+//  between them.
 //
 
 import SwiftUI
@@ -24,7 +25,7 @@ extension HomeView {
             }
         }
         .padding(.horizontal, 16)
-        .padding(.bottom, 8)
+        .padding(.vertical, 4)
         .overlay(alignment: .bottom) {
             Rectangle()
                 .fill(Color(uiColor: .separator).opacity(0.45))
@@ -50,14 +51,9 @@ extension HomeView {
         Button(action: action) {
             Image(systemName: icon)
                 .font(.system(size: 15, weight: .semibold))
-                .foregroundColor(.primary)
-                .frame(width: 34, height: 34)
-                .background(surface)
-                .clipShape(Circle())
-                .overlay(
-                    Circle()
-                        .strokeBorder(Color(uiColor: .quaternarySystemFill), lineWidth: 1)
-                )
+                .foregroundColor(accent)
+                .frame(width: 40, height: 40)
+                .background(Circle().fill(accent.opacity(0.14)))
                 .accessibilityLabel(Text(label))
         }
         .buttonStyle(.plain)

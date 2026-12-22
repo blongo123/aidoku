@@ -2,8 +2,9 @@
 //  HomeView+Latest.swift
 //  Aidoku
 //
-//  The new chapters list, drawn the way MangaDex lists them, and the card that
-//  ends the page.
+//  The new chapters list, drawn the way MangaDex lists them: a small cover,
+//  the title, the chapter in the accent colour, the group and how long ago
+//  the chapter came out, all on the page with no card around it.
 //
 
 import SwiftUI
@@ -11,11 +12,11 @@ import SwiftUI
 extension HomeView {
     func latestSection() -> some View {
         let items = Array(viewModel.updates.prefix(8))
-        return VStack(alignment: .leading, spacing: 12) {
+        return VStack(alignment: .leading, spacing: 14) {
             sectionHeader(NSLocalizedString("Latest Updates", comment: ""), showsAll: true) {
                 pushScreen(HistoryView())
             }
-            VStack(spacing: 0) {
+            VStack(spacing: 14) {
                 ForEach(items) { item in
                     Button {
                         open(item)
@@ -23,66 +24,56 @@ extension HomeView {
                         latestRow(item)
                     }
                     .buttonStyle(.plain)
-                    if item.id != items.last?.id {
-                        Divider()
-                            .padding(.leading, 76)
-                    }
                 }
             }
-            .background(surface)
-            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .strokeBorder(Color(uiColor: .quaternarySystemFill), lineWidth: 1)
-            )
             .padding(.horizontal, 16)
         }
     }
 
     func latestRow(_ item: HomeItem) -> some View {
-        HStack(spacing: 12) {
+        HStack(alignment: .center, spacing: 10) {
             MangaCoverView(
                 source: item.source,
                 coverImage: item.cover,
-                width: 52,
-                height: 72
+                width: 56,
+                height: 80
             )
-            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
-            VStack(alignment: .leading, spacing: 5) {
+            .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+            VStack(alignment: .leading, spacing: 4) {
                 Text(item.title)
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.system(size: 15, weight: .bold))
                     .foregroundColor(.primary)
-                    .lineLimit(2)
+                    .lineLimit(1)
                     .multilineTextAlignment(.leading)
                 if let chapter = displayable(item.subtitle) {
-                    Text(chapter)
-                        .font(.system(size: 11, weight: .bold))
-                        .foregroundColor(accent)
-                        .lineLimit(1)
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(accent.opacity(0.14))
-                        .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
-                }
-                HStack(spacing: 6) {
-                    if let sourceName = displayable(item.sourceName) {
-                        Text(sourceName.uppercased())
-                            .font(.system(size: 9, weight: .heavy))
-                            .kerning(0.4)
-                            .foregroundColor(.secondary)
+                    HStack(spacing: 4) {
+                        Image(systemName: "book.closed")
+                            .font(.system(size: 11, weight: .semibold))
+                        Text(chapter)
+                            .font(.system(size: 13, weight: .medium))
+                            .lineLimit(1)
                     }
-                    Spacer(minLength: 0)
+                    .foregroundColor(accent)
+                }
+                HStack(spacing: 4) {
+                    if let sourceName = displayable(item.sourceName) {
+                        Image(systemName: "person.2")
+                            .font(.system(size: 10, weight: .semibold))
+                        Text(sourceName)
+                            .font(.system(size: 12))
+                            .lineLimit(1)
+                    }
+                    Spacer(minLength: 6)
                     if let time = displayable(item.time) {
                         Text(time)
-                            .font(.system(size: 10, weight: .medium))
-                            .foregroundColor(.secondary)
+                            .font(.system(size: 12))
+                            .lineLimit(1)
                     }
                 }
+                .foregroundColor(.secondary)
             }
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 9)
         .contentShape(Rectangle())
     }
 }
