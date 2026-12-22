@@ -4,6 +4,23 @@ Every version built from this repository is published as a GitHub release tagged
 `v<version>`, with the unsigned ipa attached as `Aidoku-<version>.ipa`.
 The version comes from the `VERSION` file at the root of the repository.
 
+## 0.9.12
+
+The feed now looks like the MangaDex home page.
+
+- The spot at the top is MangaDex's "Popular New Titles" banner: the cover fills the width as a
+  dimmed backdrop, the cover art sits beside the title and author, the source is an accent tag,
+  and the carousel controls are round accent arrows with a "No. 1" rank beside them.
+- Section headings are plain semibold titles with MangaDex's round accent arrow button on the
+  right instead of a "View all" text link.
+- Latest Updates is MangaDex's chapter list: a small cover, a bold title, the chapter line in
+  the accent colour, then the group and how long ago it came out, all directly on the page
+  with no card around it.
+- Rows use MangaDex names: the source sits in an accent tag on the cover and titles are in the
+  text colour instead of orange.
+- The header buttons are round accent buttons like MangaDex's navigation bar.
+- The default Aidoku theme uses MangaDex's canvas and card greys in light and dark mode.
+
 ## 0.9.11
 
 Startup no longer shows the empty page, search has a way out, and the filter sheet carries every source filter.
